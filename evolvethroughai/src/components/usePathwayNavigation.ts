@@ -2,9 +2,10 @@ import { useAccount } from '../auth/ConversationAccess';
 import { useRef } from 'react';
 import { useEffect, useState } from 'react';
 export const pathwaySlugs = ['masterclass', 'azure-cloud-devops', 'aws-cloud-devops', 'forward-deployed-ai', 'career-development'] as const;
-const readPathway = () => {
-  const value = new URLSearchParams(location.search).get('pathway');
-  return value === null ? null : pathwaySlugs.findIndex(slug => slug === value);
+export const readPathway = (search: string = location.search): number | null => {
+  const value = new URLSearchParams(search).get('pathway');
+  const index = pathwaySlugs.findIndex(slug => slug === value);
+  return index >= 0 ? index : null;
 };
 /** Query routes allow direct pathway links; main.tsx resets refreshes to home. */
 export function usePathwayNavigation() {
@@ -22,10 +23,11 @@ export function usePathwayNavigation() {
       const section = url.hash.slice(1);
       if (!url.search && ['curriculum','projects','experience','progression'].includes(section) && !document.getElementById(section)) url.searchParams.set('pathway','masterclass');
       if (['programs','path','engineering-journey','about','solutions'].includes(section) && !document.getElementById(section)) url.search = '';
-      if (url.search === location.search && !(url.searchParams.has('pathway') && !user)) return;
+      const hasValidPathway = readPathway(url.search) !== null;
+      if (url.search === location.search && !(hasValidPathway && !user)) return;
       event.preventDefault();
       const navigateToTarget=()=>{history.pushState(null,'',url);sync();};
-      if(url.searchParams.has('pathway')&&!user){event.stopImmediatePropagation();requireLogin(navigateToTarget);return;}
+      if(hasValidPathway&&!user){event.stopImmediatePropagation();requireLogin(navigateToTarget);return;}
       navigateToTarget();
     };
     document.addEventListener('click',navigate,true);

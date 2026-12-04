@@ -11,7 +11,7 @@ export function CinematicHero() {
   return <LazyMotion features={domAnimation}><Hero>
     <div className="container refined-hero-grid">
       <div className="journey-copy">
-        <div className="eyebrow hero-brand-label">FOR THE ENGINEER YOUâ€™RE BECOMING</div>
+        <div className="eyebrow hero-brand-label">FOR THE ENGINEER YOU’RE BECOMING</div>
         <RotatingHeadline />
         <HeroIntro />
       </div>

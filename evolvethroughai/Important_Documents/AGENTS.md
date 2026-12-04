@@ -21,3 +21,9 @@ Evolve Through AI is a technology, innovation and solutions brand. Practical eng
 7. Obtain explicit authorization for destructive changes, Git pushes, public deployment, external account integrations and new business commitments. Existing session authorization applies; do not repeatedly ask for the same permission.
 8. For code changes, use project scripts (TypeScript check and build), then relevant browser/keyboard/mobile checks. For documentation-only changes, check links, completeness, accuracy and source preservation; do not install packages or rebuild the app unnecessarily.
 9. Update the relevant canonical document when a decision changes. Keep historical notes labeled as history; never silently promote proposals or old assumptions to current facts.
+
+
+## Current master-document workflow (4 December 2026)
+Before implementation, read relevant current masters: [requirements](project%20requirement%20document.md), [architecture](architecture.md), [rules](rules.md), [phases](phases.md), [design](design.md), [memory](memory.md). They supersede conflicting historical current-state descriptions above and in older notes without deleting original evidence.
+The owner considers design complete; production release remains unapproved. Education and digital solutions are the two public pillars; unfinished delivery scope must remain explicit. This supersedes older blanket design-pending and services-future-only statements.
+After every approved phase, synchronize affected masters with implementation, dated validation and unresolved items. Preserve historical documents and user changes. Current work is documentation consolidation only; await approval before production fixes.

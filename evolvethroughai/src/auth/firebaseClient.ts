@@ -16,22 +16,19 @@ async function initializeServices() {
 }
 let services: ReturnType<typeof initializeServices> | undefined;
 export function firebaseServices() { return services ??= initializeServices().catch(error => { services = undefined; throw error; }); }
-export interface ConversationInput { id:string; kind:'learning'|'business'; topic:string; name:string; organization:string; message:string; experience:string; budget:number|null; }
-export async function saveConversation(input:ConversationInput, user:User) {
-  const {auth,db,storeApi}=await firebaseServices();
+export type { ConversationInput } from './enquirySubmission';
+export async function saveConversation(input: import('./enquirySubmission').ConversationInput, user: User) {
+  const { auth, db, storeApi } = await firebaseServices();
   if (!auth.currentUser || auth.currentUser.uid !== user.uid || !user.emailVerified || !user.email) throw new Error('Please sign in with your verified Google account before sending.');
-  if (!input.message.trim() || input.message.trim().length > 3000 || input.name.trim().length < 1 || input.name.length > 100 || input.organization.length > 150 || input.topic.length > 200 || input.experience.length > 100) throw new Error('Please check the enquiry fields and try again.');
-  await storeApi.setDoc(storeApi.doc(db,'conversations',input.id),{
-    uid:user.uid,email:user.email,name:input.name.trim(),organization:input.organization.trim(),kind:input.kind,topic:input.topic,
-    message:input.message.trim(),experience:input.experience,budget:input.budget,consent:true,status:'new',createdAt:storeApi.serverTimestamp(),
-  });
+  const { submitEnquiry } = await import('./enquirySubmission');
+  await submitEnquiry(db, storeApi, input, { uid: user.uid, email: user.email });
 }
 export function accountError(error:unknown):string {
   const code=typeof error==='object'&&error!==null&&'code' in error?String(error.code):'';
   if(code==='auth/popup-closed-by-user'||code==='auth/cancelled-popup-request')return 'Sign-in was cancelled. You can try again when ready.';
   if(code==='auth/popup-blocked')return 'Your browser blocked the sign-in window. Allow pop-ups for this site and try again.';
   if(code==='auth/unauthorized-domain')return 'Sign-in is not enabled for this website address yet.';
-  if(code==='permission-denied')return 'Your enquiry could not be accepted. Please check your account and try again; nothing has been confirmed as sent.';
+  if(code==='permission-denied')return 'Your enquiry could not be accepted. Use your verified Google account and wait at least 60 seconds between new enquiries, then retry. Sending has not been confirmed.';
   if(code==='auth/network-request-failed'||code==='unavailable')return 'The connection failed. Check your network and try again.';
   return 'The request could not be completed. Please try again. Your enquiry has not been confirmed as sent.';
 }

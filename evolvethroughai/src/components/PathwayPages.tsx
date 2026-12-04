@@ -55,8 +55,8 @@ const directions = [
   ] },
 ];
 export function PathwayPageIntro({ index }: { index: number }) {
-  const program = programs[index];
-  if (!program) return <section className="container pathway-page"><a href="./#programs" className="pathway-back"><ArrowLeft size={16}/>Back to pathways</a><h1 tabIndex={-1}>Pathway not found</h1><p>Choose one of the documented learning pathways.</p></section>;
+  const program = programs[index], profile = profiles[index], direction = directions[index];
+  if (!Number.isInteger(index) || !program || !profile || !direction) return <section className="container pathway-page"><a href="./#programs" className="pathway-back"><ArrowLeft size={16}/>Back to pathways</a><h1 tabIndex={-1}>Pathway not found</h1><p>Choose one of the documented learning pathways.</p></section>;
   return <><header className="container pathway-page pathway-premium-intro" key={index}>
     <a href="./#programs" className="pathway-back"><ArrowLeft size={16} aria-hidden="true"/>Back to pathways</a>
     <div className="pathway-intro-grid"><div><span className="pathway-page-label">PATHWAY {String(index+1).padStart(2,'0')} · {program.status}</span><h1 tabIndex={-1}>{program.title}</h1><p>{profiles[index].intro}</p></div>
@@ -66,7 +66,7 @@ export function PathwayPageIntro({ index }: { index: number }) {
 }
 export function PathwayOutline({ index, onEnquire }: { index:number; onEnquire:()=>void }) {
   const program=programs[index], profile=profiles[index], direction=directions[index];
-  if (!program || !profile || !direction) return null;
+  if (!Number.isInteger(index) || !program || !profile || !direction) return null;
   return <div className="container pathway-outline pathway-premium-outline" key={index}>
     <div className="pathway-overview-grid" id="pathway-start"><section className="pathway-info-card"><Compass aria-hidden="true"/><span className="pathway-kicker">START WITH CLARITY</span><h2>Where to begin</h2><p>{profile.prerequisites}</p></section><section className="pathway-info-card"><Layers3 aria-hidden="true"/><span className="pathway-kicker">CONNECTED CAPABILITIES</span><h2>What you will explore</h2><ul>{profile.topics.map(topic=><li key={topic}><Check size={15} aria-hidden="true"/>{topic}</li>)}</ul></section></div>
     <div id="pathway-roadmap"><PathwayStudyPlan index={index}/></div>
