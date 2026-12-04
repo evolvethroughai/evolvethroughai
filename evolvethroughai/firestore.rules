@@ -1,25 +1,80 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /conversations/{conversationId} {
-      allow create: if request.auth != null
+    function googleAccount() {
+      return request.auth != null
         && request.auth.token.email_verified == true
-        && request.auth.token.firebase.sign_in_provider == 'google.com'
-        && request.resource.data.keys().hasAll(['uid','email','name','organization','kind','topic','message','experience','budget','consent','status','createdAt'])
-        && request.resource.data.keys().hasOnly(['uid','email','name','organization','kind','topic','message','experience','budget','consent','status','createdAt'])
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    function validId(id) { return id is string && id.matches('^[A-Za-z0-9_-]{20,128}$'); }
+    function nonBlank(value, maximum) {
+      // Includes the Unicode whitespace recognized by JavaScript trim().
+      return value is string && value.size() <= maximum
+        && value.matches('(?s).*[^\\s\\x{00A0}\\x{1680}\\x{2000}-\\x{200A}\\x{2028}\\x{2029}\\x{202F}\\x{205F}\\x{3000}\\x{FEFF}].*');
+    }
+    function cooldownPassed(uid) {
+      return !exists(/databases/$(database)/documents/enquiryLimits/$(uid))
+        || request.time >= get(/databases/$(database)/documents/enquiryLimits/$(uid)).data.lastAt + duration.value(60, 's');
+    }
+    function limitAfter(id) {
+      let limit = getAfter(/databases/$(database)/documents/enquiryLimits/$(request.auth.uid)).data;
+      return limit.uid == request.auth.uid && limit.conversationId == id
+        && limit.lastAt == request.time && cooldownPassed(request.auth.uid);
+    }
+    function receiptAfter(id, hash) {
+      let receipt = getAfter(/databases/$(database)/documents/enquiryReceipts/$(request.auth.uid)/requests/$(id)).data;
+      return receipt.uid == request.auth.uid && receipt.requestHash == hash
+        && receipt.createdAt == request.time;
+    }
+    function newConversationAfter(id, hash) {
+      let conversation = getAfter(/databases/$(database)/documents/conversations/$(id)).data;
+      return !exists(/databases/$(database)/documents/conversations/$(id))
+        && conversation.uid == request.auth.uid && conversation.createdAt == request.time
+        && conversation.requestHash == hash;
+    }
+    match /conversations/{id} {
+      allow create: if googleAccount() && validId(id)
+        && request.resource.data.keys().hasAll(['uid','email','name','organization','kind','topic','message','experience','budget','consent','status','createdAt','requestHash'])
+        && request.resource.data.keys().hasOnly(['uid','email','name','organization','kind','topic','message','experience','budget','consent','status','createdAt','requestHash'])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.email == request.auth.token.email
-        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100
+        && nonBlank(request.resource.data.name, 100)
         && request.resource.data.organization is string && request.resource.data.organization.size() <= 150
         && request.resource.data.kind in ['learning','business']
-        && request.resource.data.topic is string && request.resource.data.topic.size() > 0 && request.resource.data.topic.size() <= 200
-        && request.resource.data.message is string && request.resource.data.message.size() > 0 && request.resource.data.message.size() <= 3000
+        && nonBlank(request.resource.data.topic, 200)
+        && nonBlank(request.resource.data.message, 3000)
         && request.resource.data.experience is string && request.resource.data.experience.size() <= 100
         && (request.resource.data.budget == null || (request.resource.data.budget is int && request.resource.data.budget >= 10000 && request.resource.data.budget <= 100000))
-        && request.resource.data.consent == true
-        && request.resource.data.status == 'new'
-        && request.resource.data.createdAt == request.time;
+        && request.resource.data.consent == true && request.resource.data.status == 'new'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.requestHash is string && request.resource.data.requestHash.matches('^[a-f0-9]{64}$')
+        && !exists(/databases/$(database)/documents/enquiryReceipts/$(request.auth.uid)/requests/$(id))
+        && limitAfter(id) && receiptAfter(id, request.resource.data.requestHash);
       allow read, update, delete: if false;
+    }
+    match /enquiryReceipts/{uid}/requests/{id} {
+      // Direct owner lookup only. No enquiry text or contact details in receipts.
+      allow get: if googleAccount() && request.auth.uid == uid;
+      allow create: if googleAccount() && request.auth.uid == uid && validId(id)
+        && request.resource.data.keys().hasAll(['uid','requestHash','createdAt'])
+        && request.resource.data.keys().hasOnly(['uid','requestHash','createdAt'])
+        && request.resource.data.uid == uid
+        && request.resource.data.requestHash is string && request.resource.data.requestHash.matches('^[a-f0-9]{64}$')
+        && request.resource.data.createdAt == request.time
+        && newConversationAfter(id, request.resource.data.requestHash) && limitAfter(id);
+      allow list, update, delete: if false;
+    }
+    match /enquiryLimits/{uid} {
+      allow create, update: if googleAccount() && request.auth.uid == uid
+        && request.resource.data.keys().hasAll(['uid','conversationId','lastAt'])
+        && request.resource.data.keys().hasOnly(['uid','conversationId','lastAt'])
+        && request.resource.data.uid == uid && validId(request.resource.data.conversationId)
+        && request.resource.data.lastAt == request.time && cooldownPassed(uid)
+        && newConversationAfter(request.resource.data.conversationId,
+          getAfter(/databases/$(database)/documents/enquiryReceipts/$(uid)/requests/$(request.resource.data.conversationId)).data.requestHash)
+        && receiptAfter(request.resource.data.conversationId,
+          getAfter(/databases/$(database)/documents/conversations/$(request.resource.data.conversationId)).data.requestHash);
+      allow read, delete: if false;
     }
   }
 }
