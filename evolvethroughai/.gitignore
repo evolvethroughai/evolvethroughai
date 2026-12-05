@@ -6,3 +6,10 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Local verification output and privileged credential files
+TEMP/
+*.pem
+*.key
+*firebase-adminsdk*.json
+service-account*.json

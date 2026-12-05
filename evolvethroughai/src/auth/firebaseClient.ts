@@ -1,4 +1,5 @@
 import type { User } from 'firebase/auth';
+import { canSendEnquiry } from './authPolicy';
 const config = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
@@ -19,9 +20,10 @@ export function firebaseServices() { return services ??= initializeServices().ca
 export type { ConversationInput } from './enquirySubmission';
 export async function saveConversation(input: import('./enquirySubmission').ConversationInput, user: User) {
   const { auth, db, storeApi } = await firebaseServices();
-  if (!auth.currentUser || auth.currentUser.uid !== user.uid || !user.emailVerified || !user.email) throw new Error('Please sign in with your verified Google account before sending.');
+  const currentUser = auth.currentUser;
+  if (!currentUser || currentUser.uid !== user.uid || !(await canSendEnquiry(currentUser))) throw new Error('Please sign in with your verified Google account before sending.');
   const { submitEnquiry } = await import('./enquirySubmission');
-  await submitEnquiry(db, storeApi, input, { uid: user.uid, email: user.email });
+  await submitEnquiry(db, storeApi, input, { uid: currentUser.uid, email: currentUser.email! });
 }
 export function accountError(error:unknown):string {
   const code=typeof error==='object'&&error!==null&&'code' in error?String(error.code):'';

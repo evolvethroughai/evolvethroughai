@@ -33,7 +33,7 @@ export function usePathwayNavigation() {
     document.addEventListener('click',navigate,true);
     window.addEventListener('popstate',sync);
     return () => { document.removeEventListener('click',navigate,true); window.removeEventListener('popstate',sync); };
-  }, [user]);
+  }, [user, ready, requireLogin]);
   useEffect(()=>{if(!ready)return;if(user){prompted.current=null;return;}if(pathway!==null){const key=location.search;if(prompted.current!==key){prompted.current=key;requireLogin(()=>setPathway(readPathway()));}}},[pathway,ready,user]);
   useEffect(() => {
     const oldTitle = document.title;
