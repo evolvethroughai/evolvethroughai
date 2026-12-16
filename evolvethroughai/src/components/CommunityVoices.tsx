@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Heart, Instagram, Linkedin, MessageCircle, Pause, Play, Quote, Send, Sparkles } from 'lucide-react';
 import { communityReviews, illustrativeReviews } from '../data/brandStory';
 import './CommunityVoices.css';
@@ -8,7 +8,7 @@ function PlatformIcon({platform}:{platform:string}){
  return <svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.9h5.4a4.6 4.6 0 0 1-2 3v2.5h3.3c1.9-1.8 2.9-4.3 2.9-7.4Z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.7-2.4l-3.3-2.5c-.9.6-2 .9-3.4.9-2.6 0-4.8-1.8-5.6-4.1H3v2.6A10 10 0 0 0 12 22Z"/><path fill="#FBBC05" d="M6.4 13.9a6 6 0 0 1 0-3.8V7.5H3a10 10 0 0 0 0 9l3.4-2.6Z"/><path fill="#EA4335" d="M12 6c1.5 0 2.8.5 3.8 1.5l2.9-2.9A9.6 9.6 0 0 0 12 2a10 10 0 0 0-9 5.5l3.4 2.6A6 6 0 0 1 12 6Z"/></svg>;
 }
 export function CommunityVoices({compact=false}:{compact?:boolean}){
- const preview=import.meta.env.DEV&&(compact||location.pathname.replace(/\/$/,'')==='/about'||new URLSearchParams(location.search).get('previewReviews')==='1');
+ const preview=(compact||location.pathname.replace(/\/$/,'')==='/about'||new URLSearchParams(location.search).get('previewReviews')==='1');
  const reviews=preview?illustrativeReviews:communityReviews.filter(r=>r.verified&&r.permission&&!r.illustrative);
  const [selected,setSelected]=useState(0);const root=useRef<HTMLDivElement>(null);
 

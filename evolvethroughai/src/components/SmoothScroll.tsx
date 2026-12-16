@@ -46,7 +46,7 @@ export function SmoothScroll() {
       if (!target) return;
       event.preventDefault();
       let layoutTop = 0;
-      let node: HTMLElement | null = target.id === 'programs' ? target.querySelector<HTMLElement>('.section-heading') ?? target : target;
+      let node: HTMLElement | null = ['engineering-journey', 'business-introduction'].includes(target.id) ? target.querySelector<HTMLElement>('.dual-track-card') ?? target : target.id === 'programs' ? target.querySelector<HTMLElement>('.section-heading') ?? target : target;
       while (node) { layoutTop += node.offsetTop; node = node.offsetParent as HTMLElement | null; }
       const clearance = (header?.getBoundingClientRect().height ?? 64) + 16;
       const top = target.id === 'home' ? 0 : Math.max(0, layoutTop - clearance);
@@ -102,8 +102,29 @@ export function SmoothScroll() {
     document.addEventListener('toggle', syncDialogs, true);
     configure();
     syncDialogs();
+    // Native fragment landing otherwise uses the section edge, unlike hero cards.
+    // Wait for fonts, then use the same stable copy coordinates and header clearance.
+    let cancelled = false;
+    let userMoved = false;
+    const markUserMoved = () => { userMoved = true; };
+    window.addEventListener('wheel', markUserMoved, { passive: true });
+    window.addEventListener('touchstart', markUserMoved, { passive: true });
+    void document.fonts.ready.then(() => {
+      if (cancelled || userMoved || !['#engineering-journey', '#business-introduction'].includes(location.hash)) return;
+      const copy = document.querySelector<HTMLElement>(`${location.hash} .dual-track-card`);
+      if (!copy) return;
+      let top = 0;
+      let node: HTMLElement | null = copy;
+      while (node) { top += node.offsetTop; node = node.offsetParent as HTMLElement | null; }
+      top = Math.max(0, top - (header?.getBoundingClientRect().height ?? 64) - 16);
+      if (scroll) scroll.scrollTo(top, { immediate: true });
+      else window.scrollTo({ top, behavior: 'instant' });
+    });
     preference.addEventListener('change', configure);
     return () => {
+      cancelled = true;
+      window.removeEventListener('wheel', markUserMoved);
+      window.removeEventListener('touchstart', markUserMoved);
       window.removeEventListener('evolve:reveal-programs', revealPrograms);
       document.removeEventListener('click', landOnIntroduction, true);
       document.removeEventListener('toggle', syncDialogs, true);

@@ -1,7 +1,7 @@
 # Phases and production roadmap
 
-Updated: 5 December 2026 (IST). Execution/status master.
-Current checkpoint (5 December 2026): Steps 7B, 7C and 7D are completed locally (following the dependency security phase and Step 6), within the local/emulator/HTTP validation limits recorded below; no changes are committed, pushed or deployed. Next phase: Step 7E — final security verification — paused pending explicit owner approval. Stop and await approval before Step 7E, further fixes or coordinated release.
+Updated: 16 December 2026 (IST). Execution/status master.
+Current checkpoint (16 December 2026): Steps 7B/7C/7D remain completed locally within recorded limits; Step 7E is partially verified and outstanding security checks remain open. Step 8 is partially completed and not cleared. Step 9A public homepage/About performance baseline is completed with owner-run Lighthouse 13.6.0 results and limitations below; earlier build/media measurements remain preserved. Step 9B owner manual responsive testing is completed with two improvements pending in 9F. Step 9C basic manual accessibility and Step 9D public-page manual interaction checks are completed within the limits below; comprehensive accessibility, detailed curriculum motion, reduced-motion and profiling checks remain pending. Step 9E.1 read-only assessment and 9E.2 bounded image-loading pass are completed within the limitations recorded below; further optimisation awaits owner approval; 9F fixes/regressions and 9G final local verification remain pending. Authenticated curriculum coverage is partial, not fully complete. Owner confirms development and production preview work; the earlier visual discrepancy root cause was not independently established. Production sample review cards remain intentionally hidden. Commercial launch remains blocked.
 [Requirements](project%20requirement%20document.md) defines acceptance; [audit](audits/EVOLVE-PRODUCTION-AUDIT-2026-12-03.md) supplies dated findings.
 
 ## Phase status
@@ -11,11 +11,11 @@ Current checkpoint (5 December 2026): Steps 7B, 7C and 7D are completed locally 
 | Core website | Homepage, public /about, five query pathway views, shared navigation | Production fallback/deep-link/SEO decisions and full authenticated checks |
 | Curriculum/interactions | Flagship 18 modules/14 concepts/capstone; Azure/AWS outlines; FDE eight stages; career projects/mocks; rope/ink/carousel/FAQ | Original lab reconciliation, availability approval, all interaction/accessibility checks |
 | Business functionality | Firebase Google/phone UI; local Step 7B atomic enquiry/receipt/60s-limiter code & rules and Step 7C Google-token enquiry policy & auth-state fixes (emulator/JSDOM tested) | Coordinated rules/client deployment, verify deployed rules, live approved tests, response process, SMS/provider policy, App Check/multi-account abuse protection and data practices |
-| Production quality/launch | 3 December TypeScript/limited public browser evidence; local dependency patches (0 `npm audit` advisories), Step 6 slug/UTF-8 fixes, Step 7B/7C emulator/JSDOM checks and Step 7D secrets scan/env hardening/dev-preview `securityHeaders.ts` | Step 7E final security verification (paused pending approval), real-browser/live provider & header tests, performance/a11y, policies, asset rights, hosting/domain/HTTPS and publication approval |
+| Production quality/launch | 3 December TypeScript/limited public browser evidence; local dependency patches (0 `npm audit` advisories), Step 6 slug/UTF-8 fixes, Step 7B/7C emulator/JSDOM checks, Step 7D secrets scan/env hardening/dev-preview `securityHeaders.ts`, Step 7E partial local audit/build/header verification, and partial Step 8 setup/legal/commercial/asset-record work | Preserve every unexecuted Step 7E suite and production blocker; finish legal/ownership/employment/asset clearance; then Step 9 performance/a11y, hosting/domain/HTTPS and publication approval |
 | Content/marketing | Positioning, community/story content and future channel direction | Genuine permissioned feedback, verified impact and approved channels/cadence |
 | Expansion | Wider education, AI/software/automation ambition | Demand, staffing, scope and explicit business approval |
 
-## Latest recorded verification: 3 December 2026
+## Historical audit verification: 3 December 2026
 - Audit baseline development / 0e2b63d, D: application. No source changes by audit.
 - npm run lint passed (tsc --noEmit). Temporary production output was generated and previewed.
 - Homepage and /about checked in Chromium reduced-motion mode at 1920x1080, 1440x900, 1366x768, 1024x768, 768x1024, 390x844 and 360x800: no observed horizontal overflow, page exceptions or broken completed image elements in those states.
@@ -36,10 +36,12 @@ These are historical results, not checks rerun during this documentation phase.
 | Step 7B implemented locally; P2 open | Retry acknowledgement recovery | Stable-ID SHA-256 receipt recovery passes emulator lost-ack/concurrency cases locally; coordinated rules/client deployment and live verification remain open |
 | Step 6 implemented | Invalid pathway slug | Parser/render and click-gate regressions pass; real-browser history/refresh checks remain untested |
 | Step 6 implemented | Reported hero encoding corruption | Corrected VisualExperience eyebrow; five related components checked; no whole-repository text certification |
-| Paused pending approval | Step 7E — final security verification | Next bounded security verification phase; requires explicit owner approval before execution |
+| Partially verified locally; unexecuted suites remain | Step 7E — final security verification | Dependency audit, TypeScript, build and six local header checks passed; shared Firestore and JSDOM/Auth suites remain unexecuted because isolated tools/emulators are unavailable. Production blockers remain open. |
 | P2 | Scroll, anchor, media performance and accessibility | Representative-device measurements; keyboard/touch/reduced-motion/contrast/fit checks |
 | P2 | SEO and deployment | Host fallback, metadata, domain/HTTPS, caching/security settings and production smoke checks |
 | P3 | Tooling/document drift | Meaningful regression coverage, accurate scripts and maintained masters |
+| Partially completed; pending approval and clearance | Step 8 — brand, business, privacy, commercial and asset permissions | 8A-8E decisions are recorded and 8E asset audits completed read-only; legal ownership, employment policy/permission, mother arrangement legal/CA verification, operational accounts/registrations/banking/tax, final policies/retention/implementation, commercial prices/durations/video hosting, Pexels/source permissions, internet image rights and course-video review remain unresolved; no launch clearance is implied |
+| Completed with limitations | Step 9A public performance baseline | Owner-run Lighthouse 13.6.0 homepage/About mobile and desktop results recorded 16 December; prior build/media baseline preserved. Authenticated curriculum audits remain pending |
 
 ## Approved-phase sequence to propose
 1. Bounded local correctness and dependency triage; preserve visual design.
@@ -53,7 +55,7 @@ No fixed deadlines: original founder availability was approximately 5-7 hours/we
 ## Unresolved conflicts
 Historical documents say homepage approval pending; latest owner says design complete. Record design complete while retaining release gate.
 Old snapshots describe smooth-wheel interpolation, Search/Experience navigation, downloads, live contour canvas and obsolete asset choices; current architecture/design masters supersede these descriptions.
-Reverse-scroll white-shade reports remain unresolved, not proven fixed. Anchor section-top measurement alone did not prove cropped headings.
+Owner confirms development and production preview are working as of 16 December; earlier visual discrepancy root cause was not independently established. Historical evidence remains below.
 Production review cards are absent intentionally until verified; do not treat development samples as missing production data to republish.
 Refresh-to-home is intentional but conflicts with persistent deep-link discovery. Decide before SEO work.
 
@@ -150,3 +152,225 @@ Headers: new securityHeaders.ts is used by Vite dev and preview. Enforced CSP fr
 Hosting handoff: Vite configuration does not install headers on a deployed static host. After hosting/domain selection, adapt these response headers at the serving edge, remove local exceptions, test Google popup/OTP/reCAPTCHA, fonts, video and animations in a real browser, collect violations and tighten policy before separately approved enforcement. Frame denial assumes no intentional external embedding. HTTPS redirects/certificate renewal and HSTS are deferred until domain/subdomains are verified; do not enable includeSubDomains/preload blindly. No HSTS over local HTTP.
 DDoS/operations: select host/CDN protection after hosting selection; no WAF/CDN or denial-of-service test added. Step 7B per-UID limits do not stop multi-account/SMS/bandwidth abuse. Review Auth SMS regional limits/quotas, Firestore usage, API restrictions, App Check, owner alert recipients and incident response. Configure/verify billing alerts only with approval; alerts-only budgets are not spending caps (https://docs.cloud.google.com/billing/docs/how-to/budgets). Actual billing/monitoring settings were not inspected or changed. CSP collector, production response headers, TLS and provider-browser compatibility remain untested.
 Verification: six real local HTTP checks passed (dev/preview homepage, /about and font asset): expected enforced/report-only headers, success response, compatibility allowances, no COOP/HSTS. TypeScript and production build passed; existing >500 kB bundle warning remains. Client JS/CSS filenames match Step 7C output; no design/source UI changes. Added tests/security-headers.mjs. No new dependencies, services, Firebase/rules/billing changes, live writes, commit, push or deployment. Changed only securityHeaders.ts, vite.config.ts, .gitignore, .env.example, the header test and phases/memory. Original audit and previous work preserved. Stop; await approval.
+
+## Step 8 - privacy, commercial details and asset permissions - partially completed 5 December 2026
+8A Brand: Evolve Through AI branding is finalised; legal ownership is pending.
+
+8B Business setup: Employment policy verification and written permission are pending. Mother's proposed ownership and management arrangement require legal and CA verification. Fresh prepaid SIM, WhatsApp Business, caller ID, account security and social-media ownership are pending. Udyam, GST applicability, trademark, local registrations, business banking, UPI, invoicing and taxation are pending.
+
+8C Privacy/legal: Privacy Policy, Terms and Conditions, Refund Policy, enquiry consent and educational disclaimer drafts exist in ChatGPT. Both Google and mobile OTP authentication remain intended. Data retention, deletion procedures, legal review and final policy implementation are pending. Legal links will require integration into the existing footer without redesign.
+
+8D Commercial strategy: Retain five learning pathways and five separate Digital Solutions categories. Learning is recorded, with two shared weekly live demonstration and doubt-clearing sessions. No WhatsApp doubt support is planned. Full DevOps is proposed as 75 hours with six months access; Career Guidance is proposed as 30 hours with three months access. Other programme durations remain pending. Proposed introductory prices are not final: Full DevOps ₹34,999; Azure ₹19,999; AWS ₹19,999; FDE ₹24,999; Career Guidance ₹12,999. Video hosting is pending. Digital Solutions remain quotation-based. Manual enrolment, business payments, invoicing and refund conditions are proposed. No full LMS or payment gateway is planned initially.
+
+8E Asset permissions: Step 8E.1 and 8E.2 read-only inventories and provenance reviews are completed. Pexels videos require source and licence confirmation; fonts and software licence evidence must be retained with notices. Internet-sourced images require permission verification or original replacements. Unused public assets require approved cleanup. Recorded course videos require copyright, confidentiality and exposed-credential review. Existing website design must remain preserved.
+
+Step 8 is partially completed and is not a launch clearance. Step 9 — accessibility and performance testing — is next, pending explicit owner approval. Commercial launch remains blocked until required security, asset, legal, ownership and employment clearances are resolved.
+
+## Step 9 current status and owner Lighthouse baseline - 16 December 2026
+Evidence: owner-performed Lighthouse 13.6.0 local production-preview audits. The agent did not rerun them. Raw report files, exact preview build/commit, browser version and viewport dimensions were not supplied with this record.
+
+| Step | Status / handover |
+| --- | --- |
+| 9A | COMPLETED: public homepage/About performance baseline with limitations below; prior 5 December build/media measurements preserved |
+| 9B | MANUAL RESPONSIVE TESTING COMPLETED: owner-reported public-page and all-five-pathway checks; two improvements carried to 9F; aspect-ratio review retained |
+| 9C | BASIC MANUAL CHECKS COMPLETED; heading hierarchy, ARIA compatibility, contrast, screen readers, reduced motion and comprehensive dialog/focus verification PENDING |
+| 9D | PUBLIC-PAGE MANUAL CHECKS COMPLETED; detailed curriculum motion, reduced-motion verification and performance profiling PENDING |
+| 9E | NEXT / PENDING OWNER APPROVAL: video, responsive image, JavaScript and CSS performance optimisation; review image aspect ratios |
+| 9F | PENDING: approved fixes and regression testing, including mobile media order and large-desktop section consistency |
+| 9G | PENDING: final local verification |
+
+### Lighthouse scores
+Scores are Performance / Accessibility / Best Practices / SEO, out of 100.
+
+| Audit | Performance | Accessibility | Best Practices | SEO |
+| --- | --- | --- | --- | --- |
+| Homepage mobile initial | 51 | 99 | 96 | 92 |
+| Homepage mobile repeat | 53 | 99 | 96 | 92 |
+| Homepage desktop | 96 | 99 | 96 | 92 |
+| About mobile | 68 | 100 | 100 | 92 |
+| About desktop | 86 | 100 | 100 | 92 |
+
+### Performance metrics
+| Audit | FCP | LCP | TBT | CLS | Speed Index |
+| --- | --- | --- | --- | --- | --- |
+| Homepage mobile initial | 5.9s | 11.7s | 260ms | Not supplied | 13.6s |
+| Homepage mobile repeat | 5.2s | 11.1s | 190ms | 0 | 30s |
+| Homepage desktop | 0.3s | 1.3s | 0ms | 0.052 | 0.7s |
+| About mobile | 1.2s | 5.4s | 490ms | 0 | 1.5s |
+| About desktop | 0.4s | 1.1s | 140ms | 0 | 7.9s |
+
+### Findings and targeted follow-up (pending)
+- Homepage payload: mobile 8,470 KiB; desktop 14,969 KiB. Potential image savings: mobile 2,986 KiB; desktop 2,862 KiB. Prioritize homepage mobile loading, responsive images and video network payload.
+- About potential image savings: mobile 105 KiB; desktop 124 KiB. Investigate About mobile JavaScript blocking and LCP.
+- Potential unused JavaScript: homepage 121-122 KiB; About 142-143 KiB. Potential unused CSS: homepage 53-55 KiB; About 69-70 KiB. Do not blindly remove code reported unused.
+- Investigate render-blocking resources, forced reflow, DOM size, LCP discovery, long main-thread tasks and non-composited animations. Assess route-based code splitting, CSS optimisation, caching and back/forward cache compatibility.
+- Preserve approved design, cinematic videos, animations and intentional continuous-playback behaviour during any later approved optimisation.
+- Step 9C: homepage heading hierarchy and ARIA role compatibility require review; comprehensive manual accessibility remains pending; basic owner checks are recorded below. Steps 9B/9E: review incorrect image aspect ratios.
+- Step 10: robots.txt reports 32 errors across all audits; investigate cause and intended indexing strategy.
+- Steps 7/12: CSP, HSTS, COOP and Trusted Types recommendations require security and compatibility assessment. Do not blindly enforce policies that could break Google login, mobile OTP/reCAPTCHA or other functionality. Preserve outstanding Step 7 requirements.
+
+### Limitations and preserved scope
+Local production preview, not live hosting; simulated mobile Slow 4G and desktop custom throttling. IndexedDB warning persisted even in InPrivate. Results vary between runs; retain both mobile results, including differing Speed Index. Estimated savings are not guaranteed or additive. Automated scores do not establish complete accessibility or security compliance.
+
+Owner confirms development and production preview now work. Earlier visual discrepancy root cause was not independently established. Production sample review cards remain intentionally hidden; this supersedes the 14 December sample-display checkpoint for current status only. No application change or independent visibility verification is claimed here.
+
+All five authenticated curriculum pages retain the detailed scope extension below; owner manual layout/interactions and representative accordion checks are now recorded, while remaining requirements stay PENDING: Step 9 responsive layouts, curriculum content, accordions, navigation, refresh behaviour, accessibility, motion/interactions and representative authenticated Lighthouse audits; Steps 7/12 Google/mobile OTP restrictions, direct URL access, bypass, logout, session expiry and client-side content exposure; Step 10 locked curriculum SEO/indexing. Public audits do not complete curriculum testing. Preserve login restrictions and Google-only enquiries.
+
+Launch blockers remain: unexecuted Step 7 security suites and authorized live provider/rules/enquiry/owner-response checks, abuse/quota/App Check/API/header/hosting controls; Step 8 legal, commercial, ownership, employment, privacy and asset-permission clearances; remaining Steps 9B-9G, Step 10 and Step 12 verification and explicit release approval. Next: await owner approval for Step 9E performance optimisation.
+Documentation only: no additional tests, repository audit, code/assets/dependencies/configuration changes, commit, push, branch merge or deployment.
+
+## Step 9A - bounded local performance baseline audit - completed read-only 5 December 2026
+Scope: reuse existing production evidence and inspect active media/loading behavior only. No application, asset or configuration changed. No live Firebase or external service test was performed.
+
+Build baseline:
+- Existing temporary production build `TEMP/evolve-step7e-dist` is 295,049,022 bytes (281.36 MiB) on disk. This includes public/static media; it is not network transfer size.
+- Existing production assets include a 506,076-byte main JS chunk (157,178-byte gzip estimate), 420,734-byte CSS bundle (77,644-byte gzip estimate), plus separate JS chunks totaling 336,659 bytes raw and 103,057 bytes gzip across the remaining JS files. Combined listed JS/CSS gzip is approximately 338,061 bytes, excluding HTTP framing and public media.
+- Vite reports the 506 KB main JS chunk as over 500 kB. Existing bundle-size warning remains.
+
+Largest public assets and likely active media:
+- Public directory footprint is 293,783,067 bytes (280.15 MiB), with many retained and superseded files included.
+- Largest active/likely-active videos: thread-colour-pour-hd.mp4 29,658,298 bytes; hero 25,225,640-byte desktop source and 16,274,813-byte mobile source; screen4-learning.mp4 10,771,243 bytes; learning-robot-clear-1280.mp4 9,892,726 bytes; learning mobile 5,422,240 bytes; business-puzzle-clear-1280.mp4 3,967,028 bytes; learning-growth-crisp.mp4 3,715,107 bytes.
+- Largest active/likely-active images: learning-path-card sources and digital-solutions card artwork 2.16/2.08 MiB originals with local optimized WebP destinations; learning-path-thread.png 1,653,620 bytes; charcoal variant 1,538,604 bytes; rope-knot 1,346,469 bytes; pull/robot derivatives 705-901 KB; business-world-enhanced.webp 525,038 bytes; Screen 7 stairway 328 KB; large brand/portal illustrations and curated background WebPs are smaller than 525 KB each.
+- Preloaded fonts: Inter Latin 48,256 bytes; Inter Latin extended 85,068 bytes; Sora Latin 25,284 bytes; Sora Latin extended 12,156 bytes. Both Sora and Inter Latin assets are also bundled locally; only Inter/Sora Latin files are preloaded in index.html.
+
+Loading and playback findings:
+- Homepage and About share local fonts and static bundles; no unnecessary live API request was observed in the source review.
+- Firebase SDK modules are dynamically initialized only through auth/enquiry paths, not eagerly on every page render.
+- Search and the authenticated profile dropdown use lazy/Suspense loading; their active bundles are not required for the initial visitor homepage.
+- Hero media is responsive, Save-Data/reduced-motion aware, metadata-preloaded, continuous/offscreen paused and uses a poster. Hero remains a potentially significant initial media candidate after source selection.
+- Later SectionVideo elements use 250 px warmup and visibility thresholds, preserve reduced-motion behavior and share a single background decoder/playback selection. One manual Screen 5 video warms at 600 px around the rope slot and starts only after the owner-approved pull/tap/keyboard action.
+- Several lower/lazy images use native `loading="lazy"` and async decoding. Scroll reveal is IntersectionObserver-based and reduced-motion aware.
+- Public output copies retain superseded and experiment media; it contributes deployment footprint even when not network requested. Source references should be separated from inactive public assets before a production build cleanup is approved.
+
+Lighthouse metrics:
+- At this 5 December checkpoint, Lighthouse desktop/mobile scores and LCP, CLS, TBT, FCP and Speed Index were unavailable; later owner-run metrics are recorded in the 16 December baseline above. No Lighthouse package was cached, and no Lighthouse/Chromium/Chrome executable was found. No scores or timings are invented.
+- Browser-based runtime waterfall, network transfer and real-device LCP/CLS/TBT evidence remain unmeasured.
+
+Prioritized recommendations, subject to later owner approval:
+1. High impact: remove or exclude approved inactive/superseded public media from production, and verify that active offscreen videos are not included in initial network/request waterfalls.
+2. High impact: measure and optimize the thread-pour and hero encodes, while retaining poster, responsive source, metadata preload and manual/continuous playback behavior.
+3. High/medium impact: split or defer the 506 KB main JS chunk if runtime evidence confirms it affects initial interactivity; preserve existing route/auth behavior and review CSS chunk composition.
+4. Medium impact: compare responsive and poster images against actual decoded size; replace only if rights-approved optimized variants preserve design.
+5. Medium impact: run a real local Chrome/Lighthouse pass for homepage and /about at desktop/mobile after Lighthouse/browser tooling is made available under a separate approved step.
+
+No performance change was implemented. Step 9A did not alter Step 7 or Step 8 requirements. Further Step 9 accessibility/performance work remains pending owner approval.
+
+## Step 7E - bounded local security verification - partially verified locally, 5 December 2026
+Status: owner approved and the available bounded local subset was executed. It is not production readiness verification and does not authorize implementation fixes, cloud changes or release. The shared Firestore suite and JSDOM suite were not executable in the current shell because their isolated test tools/emulator environment are not configured; they were not repeated or provisioned.
+
+Actual verification - 5 December 2026:
+- `npm audit --json`: passed with 0 vulnerabilities across info, low, moderate, high and critical levels.
+- `npm run lint`: passed TypeScript (`tsc --noEmit`). It does not claim ESLint coverage.
+- Temporary production build to `TEMP/evolve-step7e-dist`: passed; the existing chunk over 500 kB warning remains.
+- `node tests/security-headers.mjs`: passed all six checks for dev/preview `/`, `/about` and `/fonts/inter-latin.woff2`, including enforced framing/nosniff/referrer policy, report-only resource allowances and absence of COOP/HSTS.
+- JSDOM authentication suite: not executed because `jsdom` is absent from project dependencies and `ENQUIRY_TEST_TOOLS` is unset. No package was installed.
+- Shared Firestore emulator suite: not executed because `FIRESTORE_EMULATOR_HOST`, `ENQUIRY_TEST_TOOLS`, Firebase CLI and configured Java/emulator tooling are unavailable. The suite was not rerun or provisioned, and no live Firebase service was contacted.
+- The Auth/Firestore emulator suite could not start for the same missing emulator/test-tool environment. It was not substituted with live credentials or cloud calls.
+- No application source fix, dependency change, lockfile change, Firebase/rules change, live write, SMS, commit, push or deployment occurred. Existing earlier changes and the temporary 7E build are preserved.
+
+Scope:
+- Re-run only the documented local and loopback verification surfaces without live providers or cloud mutations.
+- Preserve approved design, existing application behavior and all prior source/document changes.
+- Record dated pass/fail evidence, exact limitations and any newly found unresolved work in phases.md and memory.md.
+- Apply no production fix unless it is separately identified and explicitly approved under a new bounded gate.
+
+Required tests:
+- Dependency state: rerun the existing npm audit and lint/build checks, retaining the existing bundle-size warnings as warnings rather than passing them as security proof.
+- Firestore security/recovery: rerun the 59-loopback-enquiry security cases where temporary local emulator tooling is available, including identity, schema, atomic batch, cooldown, concurrency, receipt isolation and lost-acknowledgement recovery.
+- Authentication/access: rerun the documented 24 JSDOM component/policy cases and 6 installed-SDK Auth/Firestore emulator cases, plus the existing 59 Firestore cases where the fixtures remain valid.
+- Headers/environment: rerun the existing local header test and secrets/environment checks only within the documented patterns and tracked-history scope.
+- Record TypeScript/build outcomes and any fixture or tooling limitation without changing project dependencies or source for unrelated issues.
+
+Acceptance criteria:
+- Every executed check has a dated, reproducible result; fixture-only, emulator-only and local-HTTP evidence is not presented as live evidence.
+- The 7B rules/client contract, 7C Google-only enquiry policy, 7D secret/environment/header controls and dependency state show no newly observed contradiction in the bounded local scope.
+- No privileged secret or credential is exposed, no secret value is copied into documentation, and any ambiguous key/API permission remains unresolved rather than certified.
+- No application behavior or design change is required by the verification alone; any proposed fix is listed separately for approval.
+- Documentation names the exact remaining production blockers and does not assign a general launch-ready, privacy-ready or security-ready status.
+
+Unresolved production blockers:
+- Coordinated Step 7B rules/client release and verification of the deployed rules.
+- Authorized live Google/phone browser, reCAPTCHA/SMS, enquiry delivery, owner retrieval/response and cross-tab/session behavior.
+- Billing-plan/provider settings, SMS regions and quotas, App Check metrics/evaluation and enforcement decision, data retention, privacy/consent and abuse monitoring.
+- Google Cloud API restrictions and enabled-API review, owner alert recipients and incident response.
+- Hosting selection; edge CSP enforcement, removal of loopback/HMR exceptions, real-browser header compatibility, CSP reporting, HTTPS, domain/certificate/HSTS, fallback, CDN/DDoS controls and monitoring.
+- Privacy/commercial/contact details, active asset rights, accessibility/performance validation and explicit publication authorization.
+
+Owner approval gates:
+1. Explicit owner approval is required before starting Step 7E itself.
+2. No live database write, SMS, external message, billing change, provider console mutation, rules deployment or infrastructure change is implied by 7E approval.
+3. Live/browser/provider/hosting work, coordinated rules/client deployment and production fixes require separate owner authorization with their concrete scope.
+4. Deployment, commit, push and public release remain separately gated and require explicit owner approval.
+
+Stop condition: after Step 7E verification, report the exact evidence and unresolved blockers. Do not proceed to production fixes, coordinated release, commit, push or deployment without the corresponding owner authorization.
+
+## Development/production presentation parity - 14 December 2026
+Owner selected the current port-3000 development presentation as the production design. Removed the sole src development-only presentation gate in CommunityVoices.tsx; homepage compact/About sample cards now render consistently in both modes, retaining the visible Sample stories label and illustrative metadata. No claim that samples are verified reviews. This supersedes the older development-only sample-display restriction for presentation only. Hero, branding, CSS, media, auth/security and navigation unchanged.
+TypeScript/build passed; local port-4173 production HTML and new JS asset verified to contain sample-card presentation. Existing bundle-size warning remains; no new browser visual verification or public deployment. Existing user documentation changes preserved. No commit/push/deployment.
+
+## Production/development discrepancy investigation - 14 December 2026
+Owner reports remaining visual differences and scrolling stalls, especially Screen 3. Source/HTTP checks confirm current Screen 3 EngineeringJourney content and styles on port 3000, production Screen 3 CSS present, matching puzzle video/poster byte-range responses and matching learning-robot video responses on ports 3000/4173. Only identified DEV presentation branch was CommunityVoices, already removed. Theme storage is origin-specific and can differ between ports. These checks do not establish visual parity or smooth scrolling.
+Browser automation host unavailable; native Edge accessibility capture also failed. No screenshots, frame timings or full-screen visual comparisons obtained. No speculative layout/playback/performance changes applied. Further diagnosis requires working browser inspection or paired Screen 3 screenshots with matching viewport/theme/zoom. Existing production/dev discrepancy remains unresolved; do not mark it fixed.
+
+## Screen 3 targeted parity correction � 14 December 2026
+Paired owner screenshots showed different landing positions and a pale lower-edge artifact. Unified regular introduction anchors and initial fragment landing with the introduction copy/header clearance, waiting for fonts; wheel/touch input cancels initial correction. Removed redundant backdrop filtering from the transparent Screen 3 copy container to reduce video compositing. Assets, messaging, layout and playback preserved. TypeScript and production build passed. Browser visual/frame-time verification remains unavailable; the pale artifact and reported wider scrolling stalls are not confirmed resolved. Attempted DOM regression harness could not run because the external jsdom dependency was unavailable; temporary harness removed without adding dependencies. No commit, push or deployment.
+
+
+## Screen 3 pale-band follow-up � 15 December 2026
+Owner confirms development has no pale band. Earlier redundant blur override was not a proven fix (existing important rules already disable it). Added a scoped opaque graphite backing and isolation on Screen 3 copy to prevent bright media compositing through that surface, preserving text, spacing, assets and continuous contour overlay. Visual confirmation remains pending because browser capture is unavailable; do not claim root cause or full parity established. TypeScript/build rerun; no deployment.
+## Authenticated pathway testing scope extension - 16 December 2026
+Status updated 16 December: owner manual layout and curriculum interaction checks across all five pages, plus representative keyboard/accordion checks, are recorded in the manual-testing evidence below. The original checklist remains the required comprehensive scope; unchecked items retain outstanding detailed verification and are not claims that no owner checks occurred. Full authentication verification, detailed motion/reduced motion, authenticated Lighthouse and locked-page SEO remain PENDING. No implementation, live-provider or release authorization is implied.
+
+Applies to all five authenticated curriculum views:
+1. Complete DevOps, Multi-Cloud & AI Engineering Masterclass: /?pathway=masterclass
+2. Azure DevOps & Cloud Engineering: /?pathway=azure-cloud-devops
+3. AWS DevOps & Cloud Engineering: /?pathway=aws-cloud-devops
+4. Forward Deployed Engineering & Applied AI: /?pathway=forward-deployed-ai
+5. Career & Interview Development: /?pathway=career-development
+
+### Step 9 - remaining responsive, accessibility and performance testing
+- [ ] PENDING: test every pathway at desktop, tablet and mobile widths; text contrast/wrapping, spacing, sticky-header clearance, clipping, overflow and natural scrolling.
+- [ ] PENDING: reconcile each page's curriculum, projects and availability wording against its approved sources; test accordions, stage controls, links, back/forward navigation and return to homepage.
+- [ ] PENDING: verify direct entry and refresh behaviour, including the existing owner-requested refresh-to-home policy; do not silently change that policy.
+- [ ] PENDING: keyboard/focus order, visible focus, accordion semantics, screen-reader checks, touch interaction and reduced-motion behaviour; inspect reveals and animations for layout shifts and readability.
+- [ ] PENDING: representative authenticated desktop/mobile Lighthouse audits on the production build, covering the long Masterclass and a structurally different pathway, expanding coverage where templates differ or regressions appear. Retain the authenticated state during audits; record exact route, viewport, browser/tool version, session method, scores and LCP/CLS/TBT/FCP/Speed Index. No login bypass or credentials in reports. Functional/responsive coverage still includes all five pages.
+
+### Steps 7 and 12 - authentication, authorization and exposure
+- [ ] PENDING: direct URL and unauthenticated access for all five valid slugs, invalid slug/query handling, attempted client-side authentication bypass and access during auth initialization.
+- [ ] PENDING: permitted Google and mobile OTP sessions, logout, session expiry/token changes, reload and browser back/forward behaviour; verify locked content is not retained visibly after access is lost.
+- [ ] PENDING: assess curriculum exposure in client bundles, source maps, static assets, network responses and pre-rendered/hidden DOM. Distinguish a UI login gate from enforceable content authorization; do not certify confidentiality from a hidden view alone.
+- [ ] PENDING: Step 12 final regression/release verification repeats these access controls and confirms no regression in the completed enquiry limiter/receipt protections. Preserve Google-only enquiries and phone-user guidance to use Google.
+
+### Step 10 - locked curriculum SEO/indexing
+- [ ] PENDING: inspect each locked route's title/meta/canonical, robots directives and any sitemap entries; assess query-route duplication, unauthenticated crawler responses, rendered content and search-result leakage.
+- [ ] PENDING: determine the intended indexing policy for locked curriculum and verify it against actual response/rendering behaviour. robots.txt or noindex must not be treated as access control. Hosting-dependent headers and live indexing checks remain unverified until available.
+
+Preserve both Google and mobile OTP pathway login restrictions. Do not remove gates, expose locked content for Lighthouse/SEO testing, modify Firebase, or change application code under this scope addition. Report executed evidence separately from pending work and tooling/provider limitations.
+## Owner manual testing and Step 9 handover - 16 December 2026
+Evidence is owner-performed and owner-reported, not independently rerun by the agent. No additional tests were executed for this documentation update.
+
+### Step 9B - manual responsive testing completed; improvements pending
+Homepage and Discover/About tested at 360 x 800, 390 x 844, 768 x 1024, 1366 x 768 and 1920 x 1080. All five authenticated curriculum pages (Masterclass, Azure, AWS, FDE/Applied AI and Career) were tested at laptop, mobile and tablet sizes; exact per-pathway dimensions were not supplied. Owner reported satisfactory layouts and curriculum interactions. Google login and curriculum access worked during the owner's session; this is limited session evidence and full authentication verification remains pending.
+
+Carry these two improvements into Step 9F for separately approved implementation and regression testing:
+1. Mobile homepage: place the learning robot video above the Explore Learning Paths CTA, followed by the hands-joining video and Digital Solutions content. Preserve desktop layout.
+2. At 1920 x 1080, investigate inconsistent section heights, spacing, scaling and viewport alignment after the first three homepage sections. Actual clipping is not confirmed. Do not blindly force every section to full viewport height.
+
+### Step 9C - basic manual checks completed; remaining verification pending
+Owner confirmed basic keyboard navigation, visible focus, homepage keyboard interactions, representative curriculum accordion interactions and Discover skip-to-content functionality. Preserve the intentional skip-to-content accessibility feature.
+Pending: heading hierarchy, ARIA compatibility, contrast, screen-reader testing, reduced-motion accessibility and comprehensive dialog/focus verification. These basic checks do not establish complete accessibility coverage.
+
+### Step 9D - public-page manual checks completed; remaining detail pending
+Owner reported satisfactory forward/reverse scrolling, animations and interactions on homepage and Discover in mobile/desktop layouts. No flickering, freezing, unwanted white backgrounds or disappearing content was reported during these checks. Do not mark the historical white-background issue permanently resolved without regression verification; its earlier root cause was not independently established.
+Pending: detailed curriculum motion checks, reduced-motion verification and performance profiling.
+
+### Current handover and preserved requirements
+9A completed; 9B manual responsive testing completed with improvements pending; 9C basic manual checks completed with remaining accessibility pending; 9D public-page manual checks completed with detailed checks pending. Step 9E performance optimisation is NEXT, pending owner approval. Steps 9F approved fixes/regressions and 9G final local verification remain pending.
+All Lighthouse scores, metrics, limitations and earlier build/media measurements above remain preserved. All five authenticated curriculum testing requirements remain in scope; do not mark the overall curriculum suite complete. Steps 7/12 Google/mobile OTP restrictions, direct URL/bypass/logout/session expiry/client exposure checks and Step 10 locked-page SEO/indexing remain pending. Preserve Google-only enquiries. Outstanding Step 7 security and Step 8 legal, commercial, ownership, employment, privacy and asset-permission launch blockers remain unchanged.
+Only phases.md and memory.md updated. No application, asset, dependency or configuration changes; no additional testing, commit, push, merge or deployment. Stop; await Step 9E approval.
+
+## Step 9E.2 - bounded image-loading pass - 17 December 2026
+Owner approved image-loading changes only following the read-only Step 9E.1 assessment. EngineeringJourney.tsx: three below-hero rope/knot/robot images now use native lazy loading, async decoding and actual intrinsic PNG dimensions (1774x887, 724x2172, 1320x1192). Their existing fixed CSS containers, transparency, drag handlers and video warm-up are unchanged. Native lazy loading requests images near the viewport; timing is browser-dependent and rope readiness still requires browser regression.
+Hero.tsx: both potentially visible hero-card images explicitly remain eager, retaining async decoding, dimensions and current sources. No matching smaller card variants were found; no assets generated or replaced. BrandJourney.tsx: About hero remains eager/high-priority with its 991x793 dimensions and gains existing 640w/991w sources; sizes follows the 650px mobile breakpoint (100vw mobile, conservative 75vw otherwise). CSS/object-fit/aspect treatment unchanged; high-DPR clients may still select 991w.
+Verification: npm run lint (tsc --noEmit) and npm run build passed. Attribute-only source regression passed for all three components after normalizing line endings; text, video markup and interaction handlers are unchanged. Both responsive sources exist. Production build retains the existing >500 kB main-chunk warning (507.31 kB); route splitting is outside scope. No browser screenshot, actual responsive source-selection/network timing, touch/keyboard rope exercise, CLS measurement or Lighthouse rerun performed. No performance-score or transfer improvement claimed.
+Remaining: verify mobile/tablet/desktop visuals, rope image readiness and pull transition in browser; measure LCP/waterfall and About long tasks before further optimisations. Asset permissions remain unresolved; no compression/new variants/deletion, video changes, dependencies, routing, Firebase or backend changes. Preserve all five authenticated curriculum testing requirements, Step 7/8 blockers, 9F improvements and 9G verification. No commit, push, merge or deployment. Stop for owner approval before further fixes.

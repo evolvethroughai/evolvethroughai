@@ -117,3 +117,9 @@ html:has(.hero-robot-layout),html:has(.hero-robot-layout) body,html:has(.hero-ro
 .shared-landing-layout .solutions-intro-screen,.shared-landing-layout .screen-four-video{isolation:isolate;overflow:clip;background-color:#18191c!important}
 .shared-landing-layout .screen-four-video>.learning-route-video-media{overflow:hidden;clip-path:inset(0);background:transparent}
 .shared-landing-layout .screen-four-video::before{content:none!important}
+
+/* Keep bright media from compositing through the charcoal introduction copy. */
+.shared-landing-layout #business-introduction .dual-track-card{
+ background:#18191c!important;box-shadow:none!important;isolation:isolate;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
