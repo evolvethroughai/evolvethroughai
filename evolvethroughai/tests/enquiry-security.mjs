@@ -26,11 +26,69 @@ const dbFor = (uid, claims = {}) => env.authenticatedContext(uid, {
   email: email(uid), email_verified: true, firebase: { sign_in_provider: 'google.com' }, ...claims,
 }).firestore();
 const hash = 'a'.repeat(64);
-const input = () => ({ id: randomUUID(), kind: 'learning', topic: 'Cloud engineering', name: 'Test Learner', organization: '', message: 'Please explain the program.', experience: 'Working professional', budget: null });
+const learningBlock = () => ({
+  status: 'Working Professional',
+  background: 'Technical',
+  experienceYears: '1-3 years',
+  roleAndSkills: 'Linux and Docker',
+  careerGoal: 'Become a Cloud & DevOps engineer.',
+  timeline: 'Within 1 month',
+  notes: '',
+});
+const digitalBlock = () => ({
+  companyName: 'Acme Labs',
+  businessStage: 'Startup',
+  yearsInBusiness: '1-3 years',
+  industry: 'Healthcare',
+  operatingMode: 'Both',
+  hasExistingPresence: 'Yes',
+  existingUrl: 'https://acme.example.com',
+  challenges: 'Automate patient appointment triage.',
+  budget: 'INR 40,000',
+  timeline: '1-3 months',
+  notes: '',
+});
+const input = (overrides = {}) => ({
+  id: randomUUID(),
+  name: 'Test Learner',
+  contactEmail: 'learner@custom-domain.example',
+  phone: '+91 9876543210',
+  location: 'Bengaluru',
+  preferredContact: 'Email',
+  category: 'Learning Programmes',
+  selectedPrograms: ['Complete DevOps, Multi-Cloud & AI Engineering Masterclass'],
+  selectedServices: [],
+  learning: learningBlock(),
+  digital: digitalBlock(),
+  consent: true,
+  source: 'Header',
+  topic: 'Complete DevOps, Multi-Cloud & AI Engineering Masterclass',
+  ...overrides,
+});
 function batchFor(db, uid, item = input(), options = {}) {
-  const conv = { uid, email: email(uid), name: item.name, organization: item.organization,
-    kind: item.kind, topic: item.topic, message: item.message, experience: item.experience,
-    budget: item.budget, consent: true, status: 'new', createdAt: api.serverTimestamp(), requestHash: hash, ...options.conv };
+  const isLearning = item.category === 'Learning Programmes' || item.category === 'Both';
+  const isDigital = item.category === 'Digital Solutions' || item.category === 'Both';
+  const conv = {
+    uid,
+    accountEmail: email(uid),
+    contactEmail: item.contactEmail,
+    name: item.name,
+    phone: '+919876543210',
+    location: item.location,
+    preferredContact: item.preferredContact,
+    category: item.category,
+    selectedPrograms: isLearning ? item.selectedPrograms : [],
+    selectedServices: isDigital ? item.selectedServices : [],
+    learning: isLearning ? item.learning : null,
+    digital: isDigital ? item.digital : null,
+    source: item.source,
+    topic: item.topic,
+    consent: true,
+    status: 'new',
+    createdAt: api.serverTimestamp(),
+    requestHash: hash,
+    ...options.conv,
+  };
   const receipt = { uid, requestHash: hash, createdAt: api.serverTimestamp(), ...options.receipt };
   const limit = { uid, conversationId: item.id, lastAt: api.serverTimestamp(), ...options.limit };
   const batch = api.writeBatch(db);
@@ -53,13 +111,24 @@ async function check(name, action) {
   console.log(`PASS ${name}`);
 }
 try {
-  await test('Step 7B emulator security and recovery', async () => {
-    await check('valid atomic Google enquiry and owner-only receipt', async () => {
+  await test('Enquiry emulator security, conditional schema and recovery', async () => {
+    await check('valid atomic Learning enquiry and owner-only receipt', async () => {
       const db = dbFor('alice'), item = input();
       await assertSucceeds(batchFor(db, 'alice', item).commit());
       const receipt = await api.getDoc(api.doc(db, 'enquiryReceipts', 'alice', 'requests', item.id));
       assert.deepEqual(Object.keys(receipt.data()).sort(), ['createdAt', 'requestHash', 'uid']);
       assert.equal(await count(), 1);
+    });
+    await check('valid atomic Digital Solutions and Both enquiries', async () => {
+      await assertSucceeds(batchFor(dbFor('alice'), 'alice', input({
+        category: 'Digital Solutions', selectedPrograms: [], selectedServices: ['Business Websites', 'Need Consultation'],
+      })).commit());
+      await assertSucceeds(batchFor(dbFor('bob'), 'bob', input({
+        category: 'Both',
+        selectedPrograms: ['Azure DevOps & Cloud Engineering', 'Need Guidance'],
+        selectedServices: ['AI Agents & Assistants'],
+      })).commit());
+      assert.equal(await count(), 2);
     });
     for (const [name, dbFactory] of [
       ['anonymous', () => env.unauthenticatedContext().firestore()],
@@ -75,7 +144,10 @@ try {
       ['missing receipt', { parts: ['conversation', 'limit'] }],
       ['missing enquiry', { parts: ['receipt', 'limit'] }],
       ['forged uid', { conv: { uid: 'bob' } }],
-      ['forged email', { conv: { email: 'bob@example.test' } }],
+      ['forged accountEmail', { conv: { accountEmail: 'bob@example.test' } }],
+      ['invalid contactEmail', { conv: { contactEmail: 'not-an-email' } }],
+      ['phone without country code', { conv: { phone: '9876543210' } }],
+      ['invalid preferredContact', { conv: { preferredContact: 'Telegram' } }],
       ['forged receipt uid', { receipt: { uid: 'bob' } }],
       ['another owner receipt', { receiptOwner: 'bob' }],
       ['another owner limiter', { limitOwner: 'bob' }],
@@ -90,24 +162,30 @@ try {
       ['forged limiter time', { limit: { lastAt: api.Timestamp.fromMillis(0) } }],
       ['no consent', { conv: { consent: false } }],
       ['wrong status', { conv: { status: 'approved' } }],
-      ['wrong kind', { conv: { kind: 'admin' } }],
-      ['invalid budget', { conv: { budget: 1 } }],
-      ['fractional budget', { conv: { budget: 10000.5 } }],
+      ['wrong category', { conv: { category: 'Other' } }],
+      ['learning with empty selectedPrograms', { conv: { selectedPrograms: [] } }],
+      ['learning with unknown programme', { conv: { selectedPrograms: ['Unknown Course'] } }],
+      ['learning with non-null digital block', { conv: { digital: digitalBlock() } }],
+      ['digital with empty selectedServices', { conv: { category: 'Digital Solutions', selectedPrograms: [], learning: null, selectedServices: [], digital: digitalBlock() } }],
+      ['digital with unknown service', { conv: { category: 'Digital Solutions', selectedPrograms: [], learning: null, selectedServices: ['Crypto'], digital: digitalBlock() } }],
+      ['digital with non-null learning block', { conv: { category: 'Digital Solutions', selectedPrograms: [], learning: learningBlock(), selectedServices: ['Business Websites'], digital: digitalBlock() } }],
+      ['digital url when hasExistingPresence is No', { conv: { category: 'Digital Solutions', selectedPrograms: [], learning: null, selectedServices: ['Business Websites'], digital: { ...digitalBlock(), hasExistingPresence: 'No', existingUrl: 'https://acme.example.com' } } }],
+      ['digital javascript url', { conv: { category: 'Digital Solutions', selectedPrograms: [], learning: null, selectedServices: ['Business Websites'], digital: { ...digitalBlock(), existingUrl: 'javascript:alert(1)' } } }],
     ]) await check(`deny ${name}`, async () => {
       await assertFails(batchFor(dbFor('alice'), 'alice', input(), options).commit());
       assert.equal(await count(), 0);
     });
-    for (const field of ['name', 'topic', 'message']) {
+    for (const field of ['name', 'source', 'topic']) {
       for (const blank of ['', ' \t\r\n ', '\u00a0\u2003\u202f\ufeff']) {
         await check(`deny blank ${field} ${JSON.stringify(blank)}`, () =>
           assertFails(batchFor(dbFor('alice'), 'alice', input(), { conv: { [field]: blank } }).commit()));
       }
     }
-    for (const [field, size] of [['name', 101], ['topic', 201], ['message', 3001], ['organization', 151], ['experience', 101]]) {
+    for (const [field, size] of [['name', 101], ['topic', 201], ['source', 121], ['location', 101]]) {
       await check(`deny oversized ${field}`, () => assertFails(batchFor(dbFor('alice'), 'alice', input(), { conv: { [field]: 'x'.repeat(size) } }).commit()));
     }
     await check('valid multiline and Unicode content', () => assertSucceeds(batchFor(dbFor('alice'), 'alice', input(), {
-      conv: { name: 'A'.repeat(100), topic: 'B'.repeat(200), message: '\nनमस्ते\n', budget: 100000 },
+      conv: { name: 'A'.repeat(100), topic: 'B'.repeat(200), learning: { ...learningBlock(), careerGoal: '\nनमस्ते\n' } },
     }).commit()));
     await check('no read/list/update/delete access to enquiries or limiter; receipt isolation', async () => {
       const db = dbFor('alice'), item = input();
@@ -145,7 +223,6 @@ try {
       const db = dbFor('alice'), a = input(), b = input();
       const writes = []; const realBatch = api.writeBatch(db);
       const recorder = { ...api, writeBatch: () => ({ set: (...args) => writes.push(args), commit: async () => {} }) };
-      // Record real client writes to try a malicious multi-enquiry batch.
       await submitEnquiry(db, { ...recorder, getDoc: api.getDocFromServer }, a, { uid: 'alice', email: email('alice') });
       await submitEnquiry(db, { ...recorder, getDoc: api.getDocFromServer }, b, { uid: 'alice', email: email('alice') });
       for (const [ref, data] of writes.filter(([ref]) => ref.path !== 'enquiryLimits/alice')) realBatch.set(ref, data);
@@ -160,7 +237,7 @@ try {
     await check('client same-ID retries do not duplicate; changed payload cannot be acknowledged', async () => {
       const db = dbFor('alice'), item = input(), user = { uid: 'alice', email: email('alice') };
       await submitEnquiry(db, clientApi, item, user); await submitEnquiry(db, clientApi, item, user);
-      await assert.rejects(submitEnquiry(db, clientApi, { ...item, message: 'Edited request' }, user), /earlier version/);
+      await assert.rejects(submitEnquiry(db, clientApi, { ...item, learning: { ...item.learning, careerGoal: 'Edited goal' } }, user), /earlier version/);
       assert.equal(await count(), 1);
     });
     await check('client concurrent same-ID submissions recover to one enquiry', async () => {
@@ -225,10 +302,10 @@ try {
         assert.equal(await count(), 1);
       } finally { await lite.terminate(db); await apps.deleteApp(app); }
     });
-    await check('client rejects blank fields before writing', async () => {
-      for (const field of ['name', 'topic', 'message']) await assert.rejects(submitEnquiry(dbFor('alice'), clientApi, {
-        ...input(), [field]: '\n\u00a0 ',
-      }, { uid: 'alice', email: email('alice') }), /check the enquiry/);
+    await check('client rejects invalid/blank fields before writing', async () => {
+      for (const bad of [{ name: '\n\u00a0 ' }, { phone: '12345' }, { contactEmail: 'bad' }, { selectedPrograms: [] }]) {
+        await assert.rejects(submitEnquiry(dbFor('alice'), clientApi, input(bad), { uid: 'alice', email: email('alice') }));
+      }
       assert.equal(await count(), 0);
     });
   });

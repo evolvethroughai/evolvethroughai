@@ -120,7 +120,7 @@ export function SiteFAQ() {
           </div>;})}
           {questions.length===0&&<div className="faq-help-empty" role="status"><Search aria-hidden="true"/><h3>No matching questions yet.</h3><p>Try a different word, or ask us directly below.</p><button type="button" onClick={()=>setQuery('')}>Clear search</button></div>}
         </div>
-        <div className="faq-help-conversation"><div><h3>Every great journey begins with a conversation.</h3><p>Have a question we haven't answered? Let's explore what's possible together.</p></div><button type="button" onClick={()=>requestConversation({kind:category==='business'?'business':'learning',topic:'FAQ: '+(category==='business'?'Digital Solutions':'Learning & Careers')})}>Let's Talk<ArrowUpRight size={18} aria-hidden="true"/></button></div>
+        <div className="faq-help-conversation"><div><h3>Every great journey begins with a conversation.</h3><p>Have a question we haven't answered? Let's explore what's possible together, or email <a href="mailto:evolvethroughai@gmail.com">evolvethroughai@gmail.com</a>.</p></div><button type="button" onClick={()=>requestConversation({kind:category==='business'?'business':'learning',topic:'FAQ: '+(category==='business'?'Digital Solutions':'Learning & Careers'),source:'FAQ'})}>Let's Talk<ArrowUpRight size={18} aria-hidden="true"/></button></div>
       </div>
     </div>
   </section>;

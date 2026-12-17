@@ -56,7 +56,7 @@ export function BusinessSolutions() {
       <div className="solutions-scene-header">
         <div><span className="business-solutions-eyebrow">DIGITAL &amp; AI SOLUTIONS · FOR BUSINESSES &amp; TEAMS</span>
           <h2 id="business-solutions-heading">Less repetitive work. <span>More room to grow.</span></h2></div>
-        <div className="solutions-talk"><button type="button" onClick={() => requestConversation({ kind: 'business', topic: service.title })}><MessageCircle size={21} aria-hidden="true" />Talk to Us · {service.short}<ArrowUpRight size={21} aria-hidden="true" /></button><span>Let’s explore your project together.</span></div>
+        <div className="solutions-talk"><button type="button" onClick={() => requestConversation({ kind: 'business', topic: service.title, source: `Digital Solutions: ${service.title}` })}><MessageCircle size={21} aria-hidden="true" />Talk to Us · {service.short}<ArrowUpRight size={21} aria-hidden="true" /></button><span>Let’s explore your project together.</span></div>
       </div>
       <div className="solutions-carousel" role="region" aria-label="Explore digital services">
         <button type="button" className="solutions-carousel-arrow previous" aria-label="Previous service" onClick={() => select(selected - 1)}><ArrowLeft /></button>

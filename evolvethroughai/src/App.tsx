@@ -39,7 +39,7 @@ export default function App() {
   const [budget, setBudget] = useState(30000);
   const [includeBudget, setIncludeBudget] = useState(false);
 
-  const openEnquiry = (title = programs[0].title) => requestConversation({ kind: 'learning', topic: title, budget: includeBudget ? budget : null });
+  const openEnquiry = (title = programs[0].title, source = 'Website enquiry') => requestConversation({ kind: 'learning', topic: title, budget: includeBudget ? budget : null, source });
   const chooseAudience = (index: number) => { setAudience(index); };
 
   useEffect(() => {
@@ -64,20 +64,20 @@ export default function App() {
 
   return <Layout>
     <a className="skip-link" href="#main">Skip to content</a>
-    <Header onEnquire={() => openEnquiry()} />
+    <Header onEnquire={() => requestConversation({ topic: 'General enquiry', source: 'Header' })} />
     <main id="main" data-pathway={pathway === null ? undefined : pathwaySlugs[pathway]}>
       <Suspense fallback={<div role="status" aria-live="polite" style={{minHeight:"100svh",padding:"calc(var(--header-height, 80px) + 32px) 5vw"}}>Loading learning pathway?</div>}>{pathway === null ? <>
         <CinematicHero />
         <LearningPathSection selected={audience} onSelect={chooseAudience} />
         <section className="programs-section section pathway-catalogue pathway-video-screen" id="programs"><div className="learning-route-video-media"><SectionVideo manualPlay src="/videos/thread-colour-pour-hd.mp4" poster="/videos/thread-colour-pour.webp" /></div><div className="container"><div className="section-heading reveal"><div><div className="eyebrow"><span className="tiny-cross" aria-hidden="true">+</span>THE LEARNING PATHWAYS</div><h2>Go deeper.<br /><em>Build what matters.</em></h2></div><p>Explore practical learning paths built around real projects, modern tools and your career goals.</p></div><div className="program-list">{programs.map((item,i)=><a className="pathway-title-link" key={item.title} href={'?pathway='+pathwaySlugs[i]}><span>PATHWAY 0{i+1}</span><span className="pathway-row-title">{item.title}</span><Arrow /></a>)}</div></div></section>
         <BusinessSolutions />
-      </> : <PathwayContent pathway={pathway} openEnquiry={openEnquiry} />}</Suspense>
+      </> : <PathwayContent pathway={pathway} openEnquiry={title => openEnquiry(title ?? programs[pathway].title, `Pathway: ${title ?? programs[pathway].title}`)} />}</Suspense>
       {pathway === null && <>
       <OurStory />
       <SiteFAQ />
       </>}
     </main>
-    {pathway === null && <SiteFooter onEnquire={() => openEnquiry()} brand={<BrandLogo tone="dark" footer />} />}
+    {pathway === null && <SiteFooter onEnquire={() => openEnquiry(programs[0].title, 'Footer')} brand={<BrandLogo tone="dark" footer />} />}
     <div className="page-progress" aria-hidden="true" />
   </Layout>;
 }

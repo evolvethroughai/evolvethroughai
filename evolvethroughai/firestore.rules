@@ -32,19 +32,88 @@ service cloud.firestore {
         && conversation.uid == request.auth.uid && conversation.createdAt == request.time
         && conversation.requestHash == hash;
     }
+    function validEmail(value) {
+      return value is string && value.size() >= 3 && value.size() <= 254
+        && value.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+    }
+    function validPhone(value) {
+      return value is string && value.matches('^\\+[1-9]\\d{6,14}$');
+    }
+    function validLearningEnquiry(data) {
+      return (data.category in ['Learning Programmes', 'Both']
+        && data.selectedPrograms is list
+        && data.selectedPrograms.size() >= 1
+        && data.selectedPrograms.size() <= 6
+        && data.selectedPrograms.hasOnly([
+          'Complete DevOps, Multi-Cloud & AI Engineering Masterclass',
+          'Azure DevOps & Cloud Engineering',
+          'AWS DevOps & Cloud Engineering',
+          'Forward Deployed Engineering & Applied AI',
+          'Career & Interview Development',
+          'Need Guidance'
+        ])
+        && data.learning is map
+        && data.learning.keys().hasAll(['status','background','experienceYears','roleAndSkills','careerGoal','timeline','notes'])
+        && data.learning.keys().hasOnly(['status','background','experienceYears','roleAndSkills','careerGoal','timeline','notes'])
+        && data.learning.status in ['Student','Fresher','Working Professional','Career Break','Business Owner']
+        && data.learning.background in ['Technical','Non-Technical']
+        && data.learning.experienceYears in ['0 / Fresher','Under 1 year','1-3 years','3-5 years','5-10 years','10+ years']
+        && data.learning.roleAndSkills is string && data.learning.roleAndSkills.size() <= 300
+        && nonBlank(data.learning.careerGoal, 1000)
+        && data.learning.timeline in ['Immediately','Within 1 month','1-3 months','3+ months','Exploring options']
+        && data.learning.notes is string && data.learning.notes.size() <= 1500)
+      || (data.category == 'Digital Solutions'
+        && data.selectedPrograms is list && data.selectedPrograms.size() == 0
+        && data.learning == null);
+    }
+    function validDigitalEnquiry(data) {
+      return (data.category in ['Digital Solutions', 'Both']
+        && data.selectedServices is list
+        && data.selectedServices.size() >= 1
+        && data.selectedServices.size() <= 6
+        && data.selectedServices.hasOnly([
+          'Business Websites',
+          'Mobile Applications',
+          'AI Agents & Assistants',
+          'Business Automation',
+          'Digital Growth Systems',
+          'Need Consultation'
+        ])
+        && data.digital is map
+        && data.digital.keys().hasAll(['companyName','businessStage','yearsInBusiness','industry','operatingMode','hasExistingPresence','existingUrl','challenges','budget','timeline','notes'])
+        && data.digital.keys().hasOnly(['companyName','businessStage','yearsInBusiness','industry','operatingMode','hasExistingPresence','existingUrl','challenges','budget','timeline','notes'])
+        && nonBlank(data.digital.companyName, 150)
+        && data.digital.businessStage in ['Idea Stage','Startup','Established']
+        && data.digital.yearsInBusiness in ['Pre-launch / Idea','Under 1 year','1-3 years','3-5 years','5-10 years','10+ years']
+        && nonBlank(data.digital.industry, 120)
+        && data.digital.operatingMode in ['Online','Offline','Both']
+        && data.digital.hasExistingPresence in ['Yes','No']
+        && data.digital.existingUrl is string && data.digital.existingUrl.size() <= 300
+        && (data.digital.existingUrl == '' || (data.digital.hasExistingPresence == 'Yes' && data.digital.existingUrl.matches('^https?://[^\\s]+$')))
+        && nonBlank(data.digital.challenges, 2000)
+        && data.digital.budget is string && data.digital.budget.size() <= 100
+        && data.digital.timeline in ['Urgent (within 2 weeks)','Within 1 month','1-3 months','3+ months','Flexible / Exploring']
+        && data.digital.notes is string && data.digital.notes.size() <= 1500)
+      || (data.category == 'Learning Programmes'
+        && data.selectedServices is list && data.selectedServices.size() == 0
+        && data.digital == null);
+    }
     match /conversations/{id} {
       allow create: if googleAccount() && validId(id)
-        && request.resource.data.keys().hasAll(['uid','email','name','organization','kind','topic','message','experience','budget','consent','status','createdAt','requestHash'])
-        && request.resource.data.keys().hasOnly(['uid','email','name','organization','kind','topic','message','experience','budget','consent','status','createdAt','requestHash'])
+        && request.resource.data.keys().hasAll(['uid','accountEmail','contactEmail','name','phone','location','preferredContact','category','selectedPrograms','selectedServices','learning','digital','source','topic','consent','status','createdAt','requestHash'])
+        && request.resource.data.keys().hasOnly(['uid','accountEmail','contactEmail','name','phone','location','preferredContact','category','selectedPrograms','selectedServices','learning','digital','source','topic','consent','status','createdAt','requestHash'])
         && request.resource.data.uid == request.auth.uid
-        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.accountEmail == request.auth.token.email
+        && validEmail(request.resource.data.contactEmail)
         && nonBlank(request.resource.data.name, 100)
-        && request.resource.data.organization is string && request.resource.data.organization.size() <= 150
-        && request.resource.data.kind in ['learning','business']
+        && validPhone(request.resource.data.phone)
+        && request.resource.data.location is string && request.resource.data.location.size() <= 100
+        && request.resource.data.preferredContact in ['Email','Phone','WhatsApp']
+        && request.resource.data.category in ['Learning Programmes','Digital Solutions','Both']
+        && validLearningEnquiry(request.resource.data)
+        && validDigitalEnquiry(request.resource.data)
+        && nonBlank(request.resource.data.source, 120)
         && nonBlank(request.resource.data.topic, 200)
-        && nonBlank(request.resource.data.message, 3000)
-        && request.resource.data.experience is string && request.resource.data.experience.size() <= 100
-        && (request.resource.data.budget == null || (request.resource.data.budget is int && request.resource.data.budget >= 10000 && request.resource.data.budget <= 100000))
         && request.resource.data.consent == true && request.resource.data.status == 'new'
         && request.resource.data.createdAt == request.time
         && request.resource.data.requestHash is string && request.resource.data.requestHash.matches('^[a-f0-9]{64}$')
@@ -75,6 +144,21 @@ service cloud.firestore {
         && receiptAfter(request.resource.data.conversationId,
           getAfter(/databases/$(database)/documents/conversations/$(request.resource.data.conversationId)).data.requestHash);
       allow read, delete: if false;
+    }
+    match /userProfiles/{uid} {
+      allow get: if googleAccount() && request.auth.uid == uid;
+      allow create, update: if googleAccount() && request.auth.uid == uid
+        && request.resource.data.keys().hasAll(['uid','name','dateOfBirth','gender','occupation','location','updatedAt'])
+        && request.resource.data.keys().hasOnly(['uid','name','dateOfBirth','gender','occupation','location','updatedAt'])
+        && request.resource.data.uid == uid
+        && request.resource.data.name is string && request.resource.data.name.size() <= 100
+        && request.resource.data.dateOfBirth is string
+        && (request.resource.data.dateOfBirth == '' || request.resource.data.dateOfBirth.matches('^\\d{4}-\\d{2}-\\d{2}$'))
+        && request.resource.data.gender in ['', 'female', 'male', 'prefer-not-to-say']
+        && request.resource.data.occupation is string && request.resource.data.occupation.size() <= 100
+        && request.resource.data.location is string && request.resource.data.location.size() <= 100
+        && request.resource.data.updatedAt == request.time;
+      allow list, delete: if false;
     }
   }
 }

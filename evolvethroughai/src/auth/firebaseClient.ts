@@ -1,5 +1,6 @@
 import type { User } from 'firebase/auth';
 import { canSendEnquiry } from './authPolicy';
+import { clearProfileCache, loadUserProfile, saveUserProfile } from './profilePersistence';
 const config = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
@@ -17,12 +18,30 @@ async function initializeServices() {
 }
 let services: ReturnType<typeof initializeServices> | undefined;
 export function firebaseServices() { return services ??= initializeServices().catch(error => { services = undefined; throw error; }); }
+import { submitEnquiry } from './enquirySubmission';
 export type { ConversationInput } from './enquirySubmission';
+export type { ProfileGender, ProfileLoadResult, ProfileSaveResult, UserProfileDetails } from './profilePersistence';
+export function clearProfileSessionCache(uid?: string) { clearProfileCache(uid); }
+export async function loadProfile(user: User) {
+  const { auth, db, storeApi } = await firebaseServices();
+  const currentUser = auth.currentUser;
+  if (!currentUser || currentUser.uid !== user.uid || !(await canSendEnquiry(currentUser))) {
+    throw new Error('Please sign in with your verified Google account to view your profile.');
+  }
+  return loadUserProfile(db, storeApi, currentUser.uid);
+}
+export async function saveProfile(input: import('./profilePersistence').UserProfileDetails, user: User) {
+  const { auth, db, storeApi } = await firebaseServices();
+  const currentUser = auth.currentUser;
+  if (!currentUser || currentUser.uid !== user.uid || !(await canSendEnquiry(currentUser))) {
+    throw new Error('Please sign in with your verified Google account before saving.');
+  }
+  return saveUserProfile(db, storeApi, currentUser.uid, input);
+}
 export async function saveConversation(input: import('./enquirySubmission').ConversationInput, user: User) {
   const { auth, db, storeApi } = await firebaseServices();
   const currentUser = auth.currentUser;
   if (!currentUser || currentUser.uid !== user.uid || !(await canSendEnquiry(currentUser))) throw new Error('Please sign in with your verified Google account before sending.');
-  const { submitEnquiry } = await import('./enquirySubmission');
   await submitEnquiry(db, storeApi, input, { uid: currentUser.uid, email: currentUser.email! });
 }
 export function accountError(error:unknown):string {

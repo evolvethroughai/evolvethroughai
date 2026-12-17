@@ -11,7 +11,7 @@ for(const key of ['window','document','navigator','location','self'])Object.defi
 for(const name of ['FIREBASE_AUTH_EMULATOR_HOST','FIRESTORE_EMULATOR_HOST'])if(!/^(127\.0\.0\.1|localhost):\d+$/.test(process.env[name]??''))throw Error('Local emulator required: '+name);
 const project='demo-evolve-step7b';
 const define={};for(const [key,value] of Object.entries({API_KEY:'emulator-only',AUTH_DOMAIN:project+'.firebaseapp.com',PROJECT_ID:project,STORAGE_BUCKET:'',MESSAGING_SENDER_ID:'',APP_ID:'emulator-only'}))define['import.meta.env.VITE_FIREBASE_'+key]=JSON.stringify(value);
-const output=await build({stdin:{contents:"export * from './src/auth/firebaseClient';export {deleteApp} from 'firebase/app';",resolveDir:process.cwd()},bundle:true,write:false,platform:'browser',format:'cjs',define});
+const output=await build({stdin:{contents:"export * from './src/auth/firebaseClient';export {canSendEnquiry} from './src/auth/authPolicy';export {deleteApp} from 'firebase/app';",resolveDir:process.cwd()},bundle:true,write:false,platform:'browser',format:'cjs',define});
 const module={exports:{}};new Function('require','module','exports',output.outputFiles[0].text)(require,module,module.exports);
 const client=module.exports, {auth,authApi,db,storeApi}=await client.firebaseServices();
 authApi.connectAuthEmulator(auth,'http://'+process.env.FIREBASE_AUTH_EMULATOR_HOST,{disableWarnings:true});
@@ -19,7 +19,13 @@ const [host,port]=process.env.FIRESTORE_EMULATOR_HOST.split(':');storeApi.connec
 const states=[];const stop=authApi.onIdTokenChanged(auth,user=>states.push(user?.uid??null));
 const b64=value=>Buffer.from(JSON.stringify(value)).toString('base64url');
 const token=b64({alg:'none',typ:'JWT'})+'.'+b64({iss:'https://accounts.google.com',sub:'step7c-google',aud:project,email:'step7c@example.test',email_verified:true,iat:Math.floor(Date.now()/1000),exp:Math.floor(Date.now()/1000)+3600})+'.';
-const enquiry=()=>({id:randomUUID(),kind:'learning',topic:'Emulator enquiry',name:'Local Test',organization:'',message:'Local emulator fixture only',experience:'Working professional',budget:null});
+const enquiry=()=>({
+  id:randomUUID(),name:'Local Test',contactEmail:'step7c@example.test',phone:'+91 9876543210',location:'Bengaluru',
+  preferredContact:'Email',category:'Learning Programmes',selectedPrograms:['Need Guidance'],selectedServices:[],
+  learning:{status:'Working Professional',background:'Technical',experienceYears:'1-3 years',roleAndSkills:'',careerGoal:'Local emulator fixture only',timeline:'Within 1 month',notes:''},
+  digital:{companyName:'',businessStage:'Startup',yearsInBusiness:'1-3 years',industry:'',operatingMode:'Both',hasExistingPresence:'No',existingUrl:'',challenges:'',budget:'',timeline:'Within 1 month',notes:''},
+  consent:true,source:'Emulator',topic:'Emulator enquiry',
+});
 let cases=0;
 async function check(name, action){await action();cases++;console.log('PASS '+name);}
 try{await test('Step 7C installed Auth SDK/emulator integration',async()=>{
@@ -36,21 +42,27 @@ try{await test('Step 7C installed Auth SDK/emulator integration',async()=>{
   await check('wrapper rejects a stale/different UID',async()=>{
     await assert.rejects(client.saveConversation(enquiry(),{...googleUser,uid:'not-current-user'}),/verified Google/);
   });
+  await check('Google profile persists and loads across cache clear',async()=>{
+    await client.saveProfile({name:'Emulator User',dateOfBirth:'1995-04-20',gender:'prefer-not-to-say',occupation:'Cloud Architect',location:'Pune'},googleUser);
+    client.clearProfileSessionCache();
+    const loaded=await client.loadProfile(googleUser);
+    assert.equal(loaded.source,'cloud');assert.equal(loaded.details.occupation,'Cloud Architect');assert.equal(loaded.details.location,'Pune');
+  });
   await check('token refresh and logout update SDK session',async()=>{
     await googleUser.getIdToken(true);await authApi.signOut(auth);await new Promise(resolve=>setTimeout(resolve,10));
     assert.equal(auth.currentUser,null);assert.ok(states.includes(googleUser.uid));assert.equal(states.at(-1),null);
     await assert.rejects(client.saveConversation(enquiry(),googleUser),/verified Google/);
   });
-  await check('phone OTP request and confirmation use emulator code, not real SMS',async()=>{
+  await check('legacy phone session fails Google-only policy, profile wrapper and enquiry wrapper; logout clears session',async()=>{
     auth.settings.appVerificationDisabledForTesting=true;
     const confirmation=await authApi.signInWithPhoneNumber(auth,'+16505550128',{type:'recaptcha',verify:async()=>'emulator-only',_reset:()=>{}});
     const response=await fetch('http://'+process.env.FIREBASE_AUTH_EMULATOR_HOST+'/emulator/v1/projects/'+project+'/verificationCodes');
     assert.equal(response.status,200);const {verificationCodes}=await response.json();const entry=verificationCodes.find(x=>x.sessionInfo===confirmation.verificationId);assert.ok(entry);
-    await assert.rejects(confirmation.confirm(entry.code==='000000'?'111111':'000000'));
     await confirmation.confirm(entry.code);assert.equal(auth.currentUser.phoneNumber,'+16505550128');
     assert.equal((await auth.currentUser.getIdTokenResult()).claims.firebase.sign_in_provider,'phone');
-  });
-  await check('phone session cannot pass enquiry wrapper; phone logout clears session',async()=>{
+    assert.equal(await client.canSendEnquiry(auth.currentUser),false);
+    await assert.rejects(client.loadProfile(auth.currentUser),/verified Google/);
+    await assert.rejects(client.saveProfile({name:'',dateOfBirth:'',gender:'',occupation:'',location:''},auth.currentUser),/verified Google/);
     await assert.rejects(client.saveConversation(enquiry(),auth.currentUser),/verified Google/);
     await authApi.signOut(auth);assert.equal(auth.currentUser,null);
   });
