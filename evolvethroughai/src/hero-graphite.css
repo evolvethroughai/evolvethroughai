@@ -785,3 +785,14 @@ html{scroll-padding-top:72px;scrollbar-gutter:stable}
 .shared-landing-layout #programs .section-heading>div{box-shadow:0 0 0 12px #18191cf2,0 0 0 13px #79d7e322,0 8px 28px #9878dc12,inset 0 0 0 1px #b6a2ec12}
 @media(max-width:600px){#programs .pathway-upcoming-badge{margin-left:0;margin-top:6px;display:table}}
 @media(prefers-reduced-motion:reduce){#programs .pathway-title-link,#programs .pathway-title-link>svg{transition:none!important}#programs .pathway-title-link>svg{transform:none!important}}
+
+/* Mobile Screen 2 flow: learning copy, robot media, then its pathway action. */
+.shared-landing-layout #engineering-journey a.learning-portal-cta-mobile{display:none}
+@media(max-width:700px){
+ .shared-landing-layout #engineering-journey{flex-direction:column;align-items:stretch}
+ .shared-landing-layout #engineering-journey .learning-screen-layout{order:1;padding-bottom:0}
+ .shared-landing-layout #engineering-journey .learning-screen-media{position:relative;inset:auto;left:auto;right:auto;top:auto;bottom:auto;order:2;width:100%;height:280px;margin:20px 0 16px;z-index:0}
+ .shared-landing-layout #engineering-journey .learning-screen-media video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;transform:none}
+ .shared-landing-layout #engineering-journey a.learning-portal-cta-desktop{display:none}
+ .shared-landing-layout #engineering-journey a.learning-portal-cta-mobile{display:flex;order:3;align-self:stretch;width:calc(100% - 48px);margin:0 24px}
+}

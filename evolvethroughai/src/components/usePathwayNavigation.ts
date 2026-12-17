@@ -1,5 +1,5 @@
 import { useAccount } from '../auth/ConversationAccess';
-import { useRef } from 'react';
+import { useRef, startTransition } from 'react';
 import { useEffect, useState } from 'react';
 export const pathwaySlugs = ['masterclass', 'azure-cloud-devops', 'aws-cloud-devops', 'forward-deployed-ai', 'career-development'] as const;
 export const readPathway = (search: string = location.search): number | null => {
@@ -13,7 +13,7 @@ export function usePathwayNavigation() {
   const prompted=useRef<string|null>(null);
   const [pathway, setPathway] = useState<number | null>(readPathway);
   useEffect(() => {
-    const sync = () => setPathway(readPathway());
+    const sync = () => startTransition(() => setPathway(readPathway()));
     const navigate = (event: MouseEvent) => {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const anchor = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href]') : null;
@@ -34,7 +34,7 @@ export function usePathwayNavigation() {
     window.addEventListener('popstate',sync);
     return () => { document.removeEventListener('click',navigate,true); window.removeEventListener('popstate',sync); };
   }, [user, ready, requireLogin]);
-  useEffect(()=>{if(!ready)return;if(user){prompted.current=null;return;}if(pathway!==null){const key=location.search;if(prompted.current!==key){prompted.current=key;requireLogin(()=>setPathway(readPathway()));}}},[pathway,ready,user]);
+  useEffect(()=>{if(!ready)return;if(user){prompted.current=null;return;}if(pathway!==null){const key=location.search;if(prompted.current!==key){prompted.current=key;requireLogin(()=>startTransition(()=>setPathway(readPathway())));}}},[pathway,ready,user]);
   useEffect(() => {
     const oldTitle = document.title;
     const frame = requestAnimationFrame(() => {

@@ -1,9 +1,13 @@
-import { AboutPage } from './components/BrandJourney';
+import './route-styles';
+import { RouteBoundary } from './components/RouteBoundary';
+import { lazy, Suspense } from 'react';
+const AboutPage = lazy(() => import('./components/AboutPage'));
+const App = lazy(() => import('./App'));
 import { ScrollActivity } from './components/ScrollActivity';
 import { SmoothScroll } from './components/SmoothScroll';
 import { AccountProvider } from './auth/ConversationAccess';
 import {createRoot} from 'react-dom/client';
-import App from './App.tsx';
+
 import './index.css';
 import './refinement.css';
 import './brand-theme.css';
@@ -24,7 +28,7 @@ if (navigation?.type === 'reload') {
   history.replaceState(null, '', homeUrl.pathname + homeUrl.search);
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
-createRoot(document.getElementById('root')!).render(<AccountProvider><ScrollActivity /><SmoothScroll />{location.pathname.replace(/\/$/, '') === '/about' ? <AboutPage /> : <App />}</AccountProvider>);
+createRoot(document.getElementById('root')!).render(<AccountProvider><ScrollActivity /><SmoothScroll /><RouteBoundary><Suspense fallback={<div role="status" style={{minHeight:"100svh",background:"#18191c",color:"#edf3fc",padding:"32px"}}>Loading Evolve Through AI?</div>}>{location.pathname.replace(/\/$/, '') === '/about' ? <AboutPage /> : <App />}</Suspense></RouteBoundary></AccountProvider>);
 
 
 import './curated-backgrounds.css';
